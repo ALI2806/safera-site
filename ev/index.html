@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Göksu Ev Planı · Görsel Promptları</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f1eb;--panel:#fffdf9;--ink:#1d1c1a;--mute:#6c675f;--line:#e2ddd3;--acc:#2f5bea}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--panel:#1d1f23;--ink:#eeebe5;--mute:#9b978f;--line:#30333a;--acc:#6f8dff}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,-apple-system,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:20px max(4vw,14px) 60px}
+h1{font-size:30px;line-height:1.1;margin:8px 0 6px}
+h2{font-size:22px;margin:36px 0 8px}
+p{margin:6px 0 12px;max-width:68ch}
+.mute{color:var(--mute);font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 14px;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 14px Figtree,system-ui,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.card img{width:100%;display:block;aspect-ratio:2400/1725;object-fit:cover;background:#ddd}
+.card .b{padding:10px 12px 12px}
+.card b{display:block;font-size:15px}
+.card code{display:block;font-size:12px;color:var(--mute);overflow-wrap:anywhere;margin:4px 0 8px}
+.pr{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.pr h3{margin:0 0 6px;font-size:17px}
+pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;max-height:340px;overflow:auto;margin:8px 0}
+label.s{display:inline-flex;align-items:center;gap:6px;font-size:14px;margin-right:12px}
+select{font:15px Figtree,system-ui,sans-serif;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 8px}
+ol{padding-left:20px}li{margin:4px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Göksu ev planı · görsel üretimi</h1>
+  <p>Ölçülü planlar ve göz hizası görünümler herkese açık linklerde. Bir görseli ve promptu ChatGPT, Gemini ya da Midjourney'e ver; araç odayı Alfemo Palma eşyalarıyla gerçekçi fotoğrafa çevirsin.</p>
+  <div class="row"><a class="btn pri" href="planlayici.html">3D planlayıcıyı aç</a><a class="btn" href="#promptlar">Promptlara geç</a></div>
+
+  <h2>Nasıl kullanılır</h2>
+  <ol>
+    <li><b>ChatGPT / Gemini:</b> İstediğin görünümün görselini indir (görsele uzun bas → kaydet), sohbete yükle, altındaki promptu kopyalayıp yapıştır. İstersen Alfemo ürün sayfasının ekran görüntüsünü de ekle.</li>
+    <li><b>Midjourney:</b> Promptun "Midjourney" sürümünü kopyala; görsel linkleri en başta, parametreler sonda hazır.</li>
+    <li>Koltuk rengini aşağıdan seç; tüm promptlar ona göre güncellenir.</li>
+  </ol>
+  <div class="row"><label class="s">Koltuk / sandalye kumaşı
+    <select id="fab"><option value="cream">Krem</option><option value="anthracite grey">Antrasit</option><option value="brown">Kahverengi</option></select></label></div>
+
+  <h2>Plan görselleri</h2>
+  <div class="grid" id="imgs"></div>
+
+  <h2 id="promptlar">Promptlar</h2>
+  <p class="mute">Görüntü araçları İngilizce promptta daha isabetli; her promptun altında Türkçe özeti var.</p>
+  <div id="prs"></div>
+  <p class="mute">Ürün referansları: <a href="https://www.alfemo.com/palma-city-koltuk-takimi-sturunagaci9111111">Palma City koltuk</a> · <a href="https://www.alfemo.com/palma-yemek-odasi-sturunagaci9111120">Palma yemek odası</a> · <a href="https://www.alfemo.com/palma-yatak-odasi-sturunagaci9111121">Palma yatak odası</a>. Ürün görselleri Alfemo'ya aittir; burada yalnızca linkleri var.</p>
+</div>
+<script>
+{
+const base=location.href.replace(/[^/]*([?#].*)?$/,'');
+const U=n=>base+'img/'+n+'.jpg';
+const IM=[['salon-plan','Salon · ölçülü plan'],['salon-3d','Salon · 3D genel'],['salon-icten-door','Salon · girişten bakış'],['salon-icten-win','Salon · pencereden bakış'],['salon-icten-mid','Salon · ortadan bakış'],
+ ['yatak-plan','Yatak odası · ölçülü plan'],['yatak-3d','Yatak odası · 3D genel'],['yatak-icten-door','Yatak odası · girişten bakış'],['yatak-icten-win','Yatak odası · pencereden bakış'],['yatak-icten-mid','Yatak odası · ortadan bakış']];
+const REF={
+ sofa:['https://percdn.com/f/357957/cG96WmFtNG0vcUp3ZUdGdEZzZHZKYmtOSmNEeFJBPT0/p/palma-city-koltuk-takimi-90590577-sw1984sh1240.webp','https://percdn.com/f/357957/cG96WmFtNG0vcUp3ZUdGdEZzZHZKYmtOSmNEeFJBPT0/p/palma-city-koltuk-takimi-4606875-sw1984sh1240.webp'],
+ dining:['https://percdn.com/f/357957/cG96WmFtNG0vcUp3ZUdGdEZzZHZKYmtOSmNEeFJBPT0/p/palma-yemek-odasi-94645923-sw1984sh1114.webp','https://percdn.com/f/357957/cG96WmFtNG0vcUp3ZUdGdEZzZHZKYmtOSmNEeFJBPT0/p/palma-yemek-odasi-51501475-sw1984sh1114.webp'],
+ bed:['https://percdn.com/f/357957/cG96WmFtNG0vcUp3ZUdGdEZzZHZKYmtOSmNEeFJBPT0/p/palma-yatak-odasi-81023826-sw1984sh1114.webp','https://percdn.com/f/357957/cG96WmFtNG0vcUp3ZUdGdEZzZHZKYmtOSmNEeFJBPT0/p/palma-yatak-odasi-96581314-sw1984sh1114.webp']};
+const SALON=f=>`ROOM (keep exactly as in the layout image — do not move walls, window or door):
+Living room of a new apartment in Istanbul, about 550 × 370 cm, ceiling 265 cm with a lowered white plaster soffit band around the edges. Walls light warm grey, light oak laminate floor with oak skirting boards. One large white 3-panel PVC window (about 205 cm wide) inside a 285 cm wide, 70 cm deep bay, white panel radiators on both sides of the bay. Entrance door (100 cm recess, 57 cm deep) in the far corner opposite the window.
+
+FURNITURE (Alfemo Palma collection, modern urban style, cool coffee tones, walnut-textured wood with dark metal details):
+- Two Palma City three-seater sofas, each 238 × 100 × 81 cm, ${f} chenille/nubuck fabric, soft rounded lines, brown legs. L-shaped: one sofa with its back to the long wall facing the TV, the second with its back to the window bay.
+- NO coffee table — keep the floor between the sofas and the TV open.
+- Low white TV unit, 380 × 27 × 45 cm, running the full length of the TV wall; 55-inch TV wall-mounted above it.
+- Palma extendable dining table (closed) 164.6 × 89.5 × 76.6 cm, its long side parallel to the window wall and its short end facing the entrance door; 6 Palma chairs 51 × 49 × 85 cm, three on each long side, pushed under the table, ${f} fabric seats.
+
+PHOTO: photorealistic interior photograph, natural daylight from the window, soft realistic shadows, true-to-scale proportions, eye level 160 cm, 24 mm lens, no people, no text, no watermark.`;
+const YATAK=f=>`ROOM (keep exactly as in the layout image — do not move walls, window or doors):
+Master bedroom of a new apartment in Istanbul. Window wall 346 cm wide with a white 2-panel PVC window (about 166 cm wide, sill at 85 cm) and a white radiator below. Headboard wall (left of the window) 465 cm long. Entrance from a 149 × 70 cm recess in the far left corner; the en-suite bathroom door is immediately to the right of the entrance. Ceiling 265 cm, walls light warm grey, light oak laminate floor with oak skirting boards.
+
+FURNITURE (Alfemo Palma bedroom collection, modern urban, cool coffee tones, walnut wood):
+- Palma bed 160 × 200 with illuminated headboard (frame 164.8 × 219 × 143 cm), headboard against the left wall so the bed stands sideways to the window, warm LED strip glowing in the headboard, neutral bedding.
+- Two Palma nightstands 60.9 × 47.2 × 39.9 cm on both sides of the bed.
+- Wardrobe across from the entrance: a Palma corner wardrobe (95 × 95 × 215 cm) in the corner, two Palma double wardrobes (85.2 × 57.3 × 214.8 cm) along the right wall, and one more double wardrobe along the wall towards the bathroom — all with matching walnut doors and slim handles, forming one continuous L-shaped built-in look.
+
+PHOTO: photorealistic interior photograph, soft daylight from the window plus the warm headboard light, realistic shadows, true-to-scale proportions, eye level 160 cm, 24 mm lens, no people, no text, no watermark.`;
+const VIEWS=[
+ ['salon-icten-win','Salon · pencereden bakış','salon',['salon-plan'],'Salonu pencerenin önünden, girişe doğru gösterir: sağda pencereye sırtı dönük koltuk, solda TV, karşıda yemek masası.'],
+ ['salon-icten-door','Salon · girişten bakış','salon',['salon-plan'],'Kapıdan girince göreceğin kare: önde yemek masası, arkada iki üçlü koltuk ve pencere.'],
+ ['salon-icten-mid','Salon · ortadan bakış','salon',['salon-plan'],'Odanın ortasından pencereye bakış: L koltuklar ve geniş açık alan.'],
+ ['salon-3d','Salon · yukarıdan 3D','salon',['salon-plan'],'Kuşbakışı maket görünümü; tüm salonu tek karede görmek için.'],
+ ['yatak-icten-door','Yatak odası · girişten bakış','yatak',['yatak-plan'],'Kapıdan girince karşıdaki köşe dolap ve yandaki dolaplar.'],
+ ['yatak-icten-win','Yatak odası · pencereden bakış','yatak',['yatak-plan'],'Pencerenin önünden içeri: solda yatak, sağda dolap duvarı.'],
+ ['yatak-icten-mid','Yatak odası · ortadan bakış','yatak',['yatak-plan'],'Ortadan pencereye bakış: solda aydınlatmalı başlık ve komodinler.'],
+ ['yatak-3d','Yatak odası · yukarıdan 3D','yatak',['yatak-plan'],'Kuşbakışı maket görünümü.']];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('imgs').innerHTML=IM.map(([k,t])=>`<div class="card"><a href="${U(k)}"><img loading="lazy" src="img/${k}.jpg" alt="${esc(t)}"></a><div class="b"><b>${esc(t)}</b><code>${esc(U(k))}</code><button class="btn" data-copy="${esc(U(k))}">Linki kopyala</button></div></div>`).join('');
+function render(){const f=document.getElementById('fab').value;
+ document.getElementById('prs').innerHTML=VIEWS.map(([k,t,r,extra,tr])=>{
+  const body=(r==='salon'?SALON:YATAK)(f),refs=r==='salon'?[...REF.sofa,...REF.dining]:REF.bed;
+  const gpt=`Turn the attached 3D layout render into a photorealistic photo of the same room from the SAME camera angle. The layout image fixes the exact positions and sizes of walls, window, doors and every piece of furniture; the floor plan (${extra.map(U).join(', ')}) gives exact dimensions in cm. Replace the simple blocks with the real furniture described below; keep everything where it is.\n\nLayout image: ${U(k)}\n\n${body}\n\nFurniture reference photos (match design, color and material): ${refs.join(' ')}`;
+  const mj=`${U(k)} ${refs.slice(0,2).join(' ')} photorealistic interior photo, ${r==='salon'?`modern living room, two ${f} Palma City three-seater sofas in L shape, no coffee table, long low white TV unit with wall TV, walnut extendable dining table with 6 ${f} upholstered chairs, large 3-panel window in a bay, light oak laminate floor, light warm grey walls`:'modern master bedroom, walnut bed with illuminated headboard against the side wall, two walnut nightstands, walnut L-shaped wardrobe with corner unit, 2-panel window, light oak laminate floor, light warm grey walls'}, natural daylight, eye level, 24mm --ar 3:2 --style raw --iw 1.6`;
+  return `<div class="pr"><h3>${esc(t)}</h3><p class="mute">${esc(tr)}</p><a href="${U(k)}"><img src="img/${k}.jpg" alt="" style="width:100%;max-width:420px;border-radius:12px;display:block"></a>
+  <pre>${esc(gpt)}</pre><div class="row"><button class="btn pri" data-copy="${esc(gpt)}">ChatGPT / Gemini promptunu kopyala</button><button class="btn" data-copy="${esc(mj)}">Midjourney promptunu kopyala</button></div></div>`}).join('')}
+document.getElementById('fab').onchange=render;render();
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const t=b.dataset.copy,o=b.textContent;
+ try{await navigator.clipboard.writeText(t);b.textContent='Kopyalandı'}catch(err){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');b.textContent='Kopyalandı'}catch(e2){b.textContent='Kopyalanamadı'}ta.remove()}
+ setTimeout(()=>b.textContent=o,1600)});
+}
+</script>
+</body>
+</html>
