@@ -24,6 +24,8 @@ p{margin:6px 0 12px;max-width:68ch}
 .card img{width:100%;display:block;aspect-ratio:2400/1725;object-fit:cover;background:#ddd}
 .card .b{padding:10px 12px 12px}
 .card b{display:block;font-size:15px}
+.card .ph{aspect-ratio:16/9;background:#fff;object-fit:contain}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--acc);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
 .card code{display:block;font-size:12px;color:var(--mute);overflow-wrap:anywhere;margin:4px 0 8px}
 .pr{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
 .pr h3{margin:0 0 6px;font-size:17px}
@@ -51,6 +53,11 @@ ol{padding-left:20px}li{margin:4px 0}
   <h2>Plan görselleri</h2>
   <div class="grid" id="imgs"></div>
 
+  <h2 id="urunler">Ürün fotoğrafları (tek tek)</h2>
+  <p>Plandaki her Palma ürününün kendi fotoğrafı, ölçüsü ve plandaki adedi. Görsel linkini kopyalayıp görüntü aracına referans olarak verebilir ya da görseli indirip yükleyebilirsin.</p>
+  <h3 style="margin:18px 0 8px">Planda kullanılanlar</h3><div class="grid" id="used"></div>
+  <h3 style="margin:22px 0 8px">Koleksiyonun diğer parçaları</h3><div class="grid" id="other"></div>
+
   <h2 id="promptlar">Promptlar</h2>
   <p class="mute">Görüntü araçları İngilizce promptta daha isabetli; her promptun altında Türkçe özeti var.</p>
   <div id="prs"></div>
@@ -62,7 +69,34 @@ const base=location.href.replace(/[^/]*([?#].*)?$/,'');
 const U=n=>base+'img/'+n+'.jpg';
 const IM=[['salon-plan','Salon · ölçülü plan'],['salon-3d','Salon · 3D genel'],['salon-icten-door','Salon · girişten bakış'],['salon-icten-win','Salon · pencereden bakış'],['salon-icten-mid','Salon · ortadan bakış'],
  ['yatak-plan','Yatak odası · ölçülü plan'],['yatak-3d','Yatak odası · 3D genel'],['yatak-icten-door','Yatak odası · girişten bakış'],['yatak-icten-win','Yatak odası · pencereden bakış'],['yatak-icten-mid','Yatak odası · ortadan bakış']];
-const REF={
+const PB='https://percdn.com/f/357957/cG96WmFtNG0vcUp3ZUdGdEZzZHZKYmtOSmNEeFJBPT0/p/',AL='https://www.alfemo.com/';
+const PR=[
+ // [ad, ölçü, adet (0=planda yok), görsel, sayfa, oda]
+ ['Palma City Üçlü Koltuk','238 × 100 × 81 cm',2,'69f2f3c60b1af-86873933-sw1984sh1114.webp','palma-city-uclu-koltuk-al02og04pct0000180','salon'],
+ ['Palma Açılır Masa (kapalı)','164,6 × 89,5 × 76,6 cm',1,'palma-acilir-masa-89950210-sw1984sh1114.webp','palma-acilir-masa-al01ym05plm1000002','salon'],
+ ['Palma Alternatif Sandalye (kumaş)','51 × 49 × 85 cm',6,'palma-sandalye-9231126-sw1984sh1114.webp','palma-alternatif-sandalye-al99sndlyplm001750','salon'],
+ ['Palma Aydınlatmalı Başlıklı Karyola 160','164,8 × 219 × 143 cm',1,'palma-karyola-160-cm-81293656-sw1984sh1114.webp','palma-aydinlatmali-baslikli-karyola-160-cm-al03kr1py146160200','yatak'],
+ ['Palma Komodin','60,9 × 47,2 × 39,9 cm',2,'palma-komodin-47219713-sw1984sh1114.webp','palma-komodin-al01yo06plm1000015','yatak'],
+ ['Palma Köşe Dolap Gövdesi','95,1 × 95,1 × 214,8 cm',1,'palma-kose-dolap-govdesi-67013390-sw1984sh1114.webp','palma-kose-dolap-govdesi-al01yo03plm1000017','yatak'],
+ ['Palma İkili Dolap Gövdesi','85,2 × 57,3 × 214,8 cm',3,'palma-ikili-dolap-govdesi-4831674-sw1984sh1114.webp','palma-ikili-dolap-govdesi-al01yo03plm1000003','yatak'],
+ ['Palma İkili Ceviz Kapak','42,3 × 1,8 × 213 cm (çift)',3,'palma-gri-kapak-51216942-sw1984sh1114.webp','palma-ikili-ceviz-kapak-al01yo03plm1500002','yatak'],
+ ['Palma City İkili Koltuk','200 × 100 × 81 cm',0,'69f07ed238982-99089376-sw1984sh1114.webp','palma-city-ikili-koltuk-al02og03pct0000410','salon'],
+ ['Palma City Berjer','83 × 80 × 94 cm',0,'palma-city-berjer-26121432-sw1984sh1114.webp','palma-city-berjer-al02og02pct0000110','salon'],
+ ['Palma Orta Sehpa Grubu','194,5 × 84,7 × 36,7 cm',0,'palma-orta-sehpa-grubu-90067050-sw1984sh1114.webp','palma-orta-sehpa-grubu-al01ym07plm1000000','salon'],
+ ['Palma Sabit Masa','200 × 100 × 78,6 cm',0,'palma-sabit-masa-30187686-sw1984sh1114.webp','palma-sabit-masa-al01ym05plm1000000','salon'],
+ ['Palma Ahşap Sandalye','51 × 49 × 85 cm',0,'palma-ahsap-sandalye-41875276-sw1984sh1114.webp','palma-ahsap-sandalye-al99sndlyplm002750','salon'],
+ ['Palma Konsol','219,9 × 50,7 × 78,3 cm',0,'palma-konsol-91113132-sw1984sh1114.webp','palma-konsol-al01ym02plm1000000','salon'],
+ ['Palma Bench','113 × 49 × 47 cm',0,'palma-bench-76229992-sw1984sh1114.webp','palma-bench-al03bk1ci146000000','salon'],
+ ['Palma Ayna','59,4 × 2,2 × 108 cm',0,'palma-ayna-61475641-sw1984sh1114.webp','palma-ayna-al01yo07plm1000001','yatak'],
+ ['Palma Aydınlatmalı Başlık 160','219 × 21 × 120 cm',0,'palma-aydinlatmali-baslik-160-cm-48619394-sw1984sh1114.webp','palma-aydinlatmali-baslik-160-cm-al03bs1py146000160','yatak'],
+ ['Palma Şifonyer','93,4 × 47,2 × 75,1 cm',0,'palma-sifonyer-27017239-sw1984sh1114.webp','palma-sifonyer-al01yo02plm1000000','yatak'],
+ ['Palma Yüksek Şifonyer','61,1 × 47,2 × 100,7 cm',0,'palma-yuksek-sifonyer-66930248-sw1984sh1114.webp','palma-yuksek-sifonyer-al01yo09plm1000000','yatak'],
+ ['Palma Tekli Dolap Gövdesi','50,8 × 57,3 × 214,8 cm',0,'palma-tekli-dolap-govdesi-74081235-sw1984sh1114.webp','palma-tekli-dolap-govdesi-al01yo03plm1000004','yatak'],
+ ['Palma İkili Çizgili Kapak','42,3 × 2 × 213 cm (çift)',0,'palma-ikili-cizgili-kapak-92724580-sw1984sh1114.webp','palma-ikili-cizgili-kapak-al01yo03plm1100002','yatak'],
+ ['Palma İkili Gümüş Reflekte Kapak','42,3 × 2 × 213 cm (çift)',0,'palma-ikili-gumus-reflekte-kapak-47369516-sw1984sh1114.webp','palma-ikili-gumus-reflekte-kapak-al01yo03plm1200002','yatak']];
+const pimg=p=>PB+p[3];
+const pcard=p=>`<div class="card"><a href="${pimg(p)}"><img class="ph" loading="lazy" referrerpolicy="no-referrer" src="${pimg(p)}" alt="${esc(p[0])}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'Görsel önizlenemedi · linke dokun',style:'display:grid;place-items:center;aspect-ratio:16/9;color:#6c675f;font-size:14px'}))"></a><div class="b"><b>${esc(p[0])}${p[2]?`<span class="tag">× ${p[2]}</span>`:''}</b><span class="mute">${esc(p[1])} · ${p[5]==='salon'?'Salon':'Yatak odası'}</span><code>${esc(pimg(p))}</code><div class="row" style="margin:0"><button class="btn" data-copy="${esc(pimg(p))}">Görsel linkini kopyala</button><a class="btn" href="${AL+p[4]}">Ürün sayfası</a></div></div></div>`;
+const REF0={
  sofa:['https://percdn.com/f/357957/cG96WmFtNG0vcUp3ZUdGdEZzZHZKYmtOSmNEeFJBPT0/p/palma-city-koltuk-takimi-90590577-sw1984sh1240.webp','https://percdn.com/f/357957/cG96WmFtNG0vcUp3ZUdGdEZzZHZKYmtOSmNEeFJBPT0/p/palma-city-koltuk-takimi-4606875-sw1984sh1240.webp'],
  dining:['https://percdn.com/f/357957/cG96WmFtNG0vcUp3ZUdGdEZzZHZKYmtOSmNEeFJBPT0/p/palma-yemek-odasi-94645923-sw1984sh1114.webp','https://percdn.com/f/357957/cG96WmFtNG0vcUp3ZUdGdEZzZHZKYmtOSmNEeFJBPT0/p/palma-yemek-odasi-51501475-sw1984sh1114.webp'],
  bed:['https://percdn.com/f/357957/cG96WmFtNG0vcUp3ZUdGdEZzZHZKYmtOSmNEeFJBPT0/p/palma-yatak-odasi-81023826-sw1984sh1114.webp','https://percdn.com/f/357957/cG96WmFtNG0vcUp3ZUdGdEZzZHZKYmtOSmNEeFJBPT0/p/palma-yatak-odasi-96581314-sw1984sh1114.webp']};
@@ -95,12 +129,15 @@ const VIEWS=[
  ['yatak-icten-mid','Yatak odası · ortadan bakış','yatak',['yatak-plan'],'Ortadan pencereye bakış: solda aydınlatmalı başlık ve komodinler.'],
  ['yatak-3d','Yatak odası · yukarıdan 3D','yatak',['yatak-plan'],'Kuşbakışı maket görünümü.']];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('used').innerHTML=PR.filter(p=>p[2]).map(pcard).join('');
+document.getElementById('other').innerHTML=PR.filter(p=>!p[2]).map(pcard).join('');
+const REF={salon:PR.filter(p=>p[2]&&p[5]==='salon').map(pimg),yatak:PR.filter(p=>p[2]&&p[5]==='yatak').map(pimg)};
 document.getElementById('imgs').innerHTML=IM.map(([k,t])=>`<div class="card"><a href="${U(k)}"><img loading="lazy" src="img/${k}.jpg" alt="${esc(t)}"></a><div class="b"><b>${esc(t)}</b><code>${esc(U(k))}</code><button class="btn" data-copy="${esc(U(k))}">Linki kopyala</button></div></div>`).join('');
 function render(){const f=document.getElementById('fab').value;
  document.getElementById('prs').innerHTML=VIEWS.map(([k,t,r,extra,tr])=>{
-  const body=(r==='salon'?SALON:YATAK)(f),refs=r==='salon'?[...REF.sofa,...REF.dining]:REF.bed;
-  const gpt=`Turn the attached 3D layout render into a photorealistic photo of the same room from the SAME camera angle. The layout image fixes the exact positions and sizes of walls, window, doors and every piece of furniture; the floor plan (${extra.map(U).join(', ')}) gives exact dimensions in cm. Replace the simple blocks with the real furniture described below; keep everything where it is.\n\nLayout image: ${U(k)}\n\n${body}\n\nFurniture reference photos (match design, color and material): ${refs.join(' ')}`;
-  const mj=`${U(k)} ${refs.slice(0,2).join(' ')} photorealistic interior photo, ${r==='salon'?`modern living room, two ${f} Palma City three-seater sofas in L shape, no coffee table, long low white TV unit with wall TV, walnut extendable dining table with 6 ${f} upholstered chairs, large 3-panel window in a bay, light oak laminate floor, light warm grey walls`:'modern master bedroom, walnut bed with illuminated headboard against the side wall, two walnut nightstands, walnut L-shaped wardrobe with corner unit, 2-panel window, light oak laminate floor, light warm grey walls'}, natural daylight, eye level, 24mm --ar 3:2 --style raw --iw 1.6`;
+  const body=(r==='salon'?SALON:YATAK)(f),refs=REF[r];
+  const gpt=`Turn the attached 3D layout render into a photorealistic photo of the same room from the SAME camera angle. The layout image fixes the exact positions and sizes of walls, window, doors and every piece of furniture; the floor plan (${extra.map(U).join(', ')}) gives exact dimensions in cm. Replace the simple blocks with the real furniture described below; keep everything where it is.\n\nLayout image: ${U(k)}\n\n${body}\n\nExact product photos — match each piece's design, color and material precisely:\n${PR.filter(p=>p[2]&&p[5]===r).map(p=>`- ${p[0]} (${p[1]}, ×${p[2]}): ${pimg(p)}`).join('\n')}`;
+  const mj=`${U(k)} ${refs.slice(0,3).join(' ')} photorealistic interior photo, ${r==='salon'?`modern living room, two ${f} Palma City three-seater sofas in L shape, no coffee table, long low white TV unit with wall TV, walnut extendable dining table with 6 ${f} upholstered chairs, large 3-panel window in a bay, light oak laminate floor, light warm grey walls`:'modern master bedroom, walnut bed with illuminated headboard against the side wall, two walnut nightstands, walnut L-shaped wardrobe with corner unit, 2-panel window, light oak laminate floor, light warm grey walls'}, natural daylight, eye level, 24mm --ar 3:2 --style raw --iw 1.6`;
   return `<div class="pr"><h3>${esc(t)}</h3><p class="mute">${esc(tr)}</p><a href="${U(k)}"><img src="img/${k}.jpg" alt="" style="width:100%;max-width:420px;border-radius:12px;display:block"></a>
   <pre>${esc(gpt)}</pre><div class="row"><button class="btn pri" data-copy="${esc(gpt)}">ChatGPT / Gemini promptunu kopyala</button><button class="btn" data-copy="${esc(mj)}">Midjourney promptunu kopyala</button></div></div>`}).join('')}
 document.getElementById('fab').onchange=render;render();
