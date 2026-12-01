@@ -44,7 +44,7 @@ ol{padding-left:20px}li{margin:4px 0}
   <h2>Nasıl kullanılır</h2>
   <ol>
     <li><b>ChatGPT / Gemini:</b> İstediğin görünümün görselini indir (görsele uzun bas → kaydet), sohbete yükle, altındaki promptu kopyalayıp yapıştır. İstersen Alfemo ürün sayfasının ekran görüntüsünü de ekle.</li>
-    <li><b>Midjourney:</b> Promptun "Midjourney" sürümünü kopyala; görsel linkleri en başta, parametreler sonda hazır.</li>
+    <li>Her oda için tek bir toplu prompt var: plan, tüm bakış açıları ve ürün fotoğrafları içinde.</li>
     <li>Koltuk rengini aşağıdan seç; tüm promptlar ona göre güncellenir.</li>
   </ol>
   <div class="row"><label class="s">Koltuk / sandalye kumaşı
@@ -59,7 +59,7 @@ ol{padding-left:20px}li{margin:4px 0}
   <h3 style="margin:22px 0 8px">Koleksiyonun diğer parçaları</h3><div class="grid" id="other"></div>
 
   <h2 id="promptlar">Promptlar</h2>
-  <p class="mute">Görüntü araçları İngilizce promptta daha isabetli; her promptun altında Türkçe özeti var.</p>
+  <p class="mute">Görüntü araçları İngilizce promptta daha isabetli olduğu için promptlar İngilizce.</p>
   <div id="prs"></div>
   <p class="mute">Ürün referansları: <a href="https://www.alfemo.com/palma-city-koltuk-takimi-sturunagaci9111111">Palma City koltuk</a> · <a href="https://www.alfemo.com/palma-yemek-odasi-sturunagaci9111120">Palma yemek odası</a> · <a href="https://www.alfemo.com/palma-yatak-odasi-sturunagaci9111121">Palma yatak odası</a>. Ürün görselleri Alfemo'ya aittir; burada yalnızca linkleri var.</p>
 </div>
@@ -134,12 +134,22 @@ document.getElementById('other').innerHTML=PR.filter(p=>!p[2]).map(pcard).join('
 const REF={salon:PR.filter(p=>p[2]&&p[5]==='salon').map(pimg),yatak:PR.filter(p=>p[2]&&p[5]==='yatak').map(pimg)};
 document.getElementById('imgs').innerHTML=IM.map(([k,t])=>`<div class="card"><a href="${U(k)}"><img loading="lazy" src="img/${k}.jpg" alt="${esc(t)}"></a><div class="b"><b>${esc(t)}</b><code>${esc(U(k))}</code><button class="btn" data-copy="${esc(U(k))}">Linki kopyala</button></div></div>`).join('');
 function render(){const f=document.getElementById('fab').value;
- document.getElementById('prs').innerHTML=VIEWS.map(([k,t,r,extra,tr])=>{
-  const body=(r==='salon'?SALON:YATAK)(f),refs=REF[r];
-  const gpt=`Turn the attached 3D layout render into a photorealistic photo of the same room from the SAME camera angle. The layout image fixes the exact positions and sizes of walls, window, doors and every piece of furniture; the floor plan (${extra.map(U).join(', ')}) gives exact dimensions in cm. Replace the simple blocks with the real furniture described below; keep everything where it is.\n\nLayout image: ${U(k)}\n\n${body}\n\nExact product photos — match each piece's design, color and material precisely:\n${PR.filter(p=>p[2]&&p[5]===r).map(p=>`- ${p[0]} (${p[1]}, ×${p[2]}): ${pimg(p)}`).join('\n')}`;
-  const mj=`${U(k)} ${refs.slice(0,3).join(' ')} photorealistic interior photo, ${r==='salon'?`modern living room, two ${f} Palma City three-seater sofas in L shape, no coffee table, long low white TV unit with wall TV, walnut extendable dining table with 6 ${f} upholstered chairs, large 3-panel window in a bay, light oak laminate floor, light warm grey walls`:'modern master bedroom, walnut bed with illuminated headboard against the side wall, two walnut nightstands, walnut L-shaped wardrobe with corner unit, 2-panel window, light oak laminate floor, light warm grey walls'}, natural daylight, eye level, 24mm --ar 3:2 --style raw --iw 1.6`;
-  return `<div class="pr"><h3>${esc(t)}</h3><p class="mute">${esc(tr)}</p><a href="${U(k)}"><img src="img/${k}.jpg" alt="" style="width:100%;max-width:420px;border-radius:12px;display:block"></a>
-  <pre>${esc(gpt)}</pre><div class="row"><button class="btn pri" data-copy="${esc(gpt)}">ChatGPT / Gemini promptunu kopyala</button><button class="btn" data-copy="${esc(mj)}">Midjourney promptunu kopyala</button></div></div>`}).join('')}
+ document.getElementById('prs').innerHTML=[['salon','Salon · toplu prompt'],['yatak','Yatak odası · toplu prompt']].map(([r,t])=>{
+  const body=(r==='salon'?SALON:YATAK)(f),views=IM.filter(x=>x[0].startsWith(r+'-')&&!x[0].endsWith('-plan'));
+  const txt=`Create a photorealistic interior visualization of this exact room, furnished with the exact Alfemo Palma products listed below. The layout references fix the room geometry and every furniture position and size — do not move walls, window, doors or furniture, and keep real proportions.
+
+LAYOUT REFERENCES
+- Floor plan with dimensions in cm: ${U(r+'-plan')}
+${views.map(([k,n])=>`- ${n}: ${U(k)}`).join('\n')}
+
+${body}
+
+EXACT PRODUCT PHOTOS — match each piece's design, color and material precisely:
+${PR.filter(p=>p[2]&&p[5]===r).map(p=>`- ${p[0]} (${p[1]}, ×${p[2]}): ${pimg(p)}`).join('\n')}
+
+OUTPUT: ${views.length-1} consistent photorealistic images of the same furnished room, one for each eye-level viewpoint in the layout references (${views.filter(v=>!v[0].endsWith('-3d')).map(v=>v[1].split('· ')[1]).join(', ')}), plus one top-down 3D overview matching the 3D layout image. Same materials, lighting and furniture in every image.`;
+  return `<div class="pr"><h3>${esc(t)}</h3><p class="mute">${r==='salon'?'Salonun planı, tüm bakış açıları ve plandaki her Palma ürünü tek promptta.':'Yatak odasının planı, tüm bakış açıları ve plandaki her Palma ürünü tek promptta.'} Görselleri indirip birlikte yüklersen sonuç daha isabetli olur.</p>
+  <pre>${esc(txt)}</pre><div class="row"><button class="btn pri" data-copy="${esc(txt)}">Promptu kopyala</button></div></div>`}).join('')}
 document.getElementById('fab').onchange=render;render();
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const t=b.dataset.copy,o=b.textContent;
  try{await navigator.clipboard.writeText(t);b.textContent='Kopyalandı'}catch(err){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');b.textContent='Kopyalandı'}catch(e2){b.textContent='Kopyalanamadı'}ta.remove()}
