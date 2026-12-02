@@ -45,9 +45,10 @@ ol{padding-left:20px}li{margin:4px 0}
   <ol>
     <li><b>ChatGPT / Gemini:</b> İstediğin görünümün görselini indir (görsele uzun bas → kaydet), sohbete yükle, altındaki promptu kopyalayıp yapıştır. İstersen Alfemo ürün sayfasının ekran görüntüsünü de ekle.</li>
     <li>Her oda için tek bir toplu prompt var: plan, tüm bakış açıları ve ürün fotoğrafları içinde.</li>
-    <li>Koltuk rengini aşağıdan seç; tüm promptlar ona göre güncellenir.</li>
+    <li>Salon seçeneğini (A, B, C) ve koltuk rengini aşağıdan seç; görseller, ürün listesi ve salon promptu ona göre değişir.</li>
   </ol>
-  <div class="row"><label class="s">Koltuk / sandalye kumaşı
+  <div class="row"><label class="s">Salon seçeneği
+    <select id="opt"><option value="A">A · Palermo L köşe</option><option value="B">B · 2 Palermo ikili</option><option value="C">C · 2 Palma City üçlü</option></select></label><label class="s">Koltuk / sandalye kumaşı
     <select id="fab"><option value="cream">Krem</option><option value="anthracite grey">Antrasit</option><option value="brown">Kahverengi</option></select></label></div>
 
   <h2>Plan görselleri</h2>
@@ -67,12 +68,21 @@ ol{padding-left:20px}li{margin:4px 0}
 {
 const base=location.href.replace(/[^/]*([?#].*)?$/,'');
 const U=n=>base+'img/'+n+'.jpg';
-const IM=[['salon-plan','Salon · ölçülü plan'],['salon-3d','Salon · 3D genel'],['salon-icten-door','Salon · girişten bakış'],['salon-icten-win','Salon · pencereden bakış'],['salon-icten-mid','Salon · ortadan bakış'],
+const OPTN={A:'Palermo L köşe',B:'2 Palermo ikili',C:'2 Palma City üçlü'};
+let OPT='A';
+const salonIM=()=>[[`salon${OPT}-plan`,`Salon ${OPT} · ölçülü plan`],[`salon${OPT}-icten-door`,`Salon ${OPT} · girişten bakış`],[`salon${OPT}-icten-win`,`Salon ${OPT} · pencereden bakış`],[`salon${OPT}-icten-mid`,`Salon ${OPT} · TV duvarından bakış`]];
+const IMY=[
  ['yatak-plan','Yatak odası · ölçülü plan'],['yatak-3d','Yatak odası · 3D genel'],['yatak-icten-door','Yatak odası · girişten bakış'],['yatak-icten-win','Yatak odası · pencereden bakış'],['yatak-icten-mid','Yatak odası · ortadan bakış']];
 const PB='https://percdn.com/f/357957/cG96WmFtNG0vcUp3ZUdGdEZzZHZKYmtOSmNEeFJBPT0/p/',AL='https://www.alfemo.com/';
 const PR=[
  // [ad, ölçü, adet (0=planda yok), görsel, sayfa, oda]
- ['Palma City Üçlü Koltuk','238 × 100 × 81 cm',2,'69f2f3c60b1af-86873933-sw1984sh1114.webp','palma-city-uclu-koltuk-al02og04pct0000180','salon'],
+ ['Palermo Sol Kollu Modül','125 × 97 × 65 cm',{A:1,B:2},'palermo-tekli-kose-modul-192140762-sw750sh467.webp','palermo-sol-kollu-modul-al02kt05pal0200420','salon'],
+ ['Palermo Köşe Modül','125 × 97 × 65 cm',{A:1},'palermo-kose-modul-117648445-sw750sh467.webp','palermo-sag-kose-modul-al02kt01pal0100420','salon'],
+ ['Palermo Sağ Kollu Modül','125 × 97 × 65 cm',{A:1,B:2},'palermo-tekli-kose-modul-183835936-sw750sh467.webp','palermo-sag-kollu-modul-al02kt05pal0100420','salon'],
+ ['Palermo Ara Modül','92 × 97 × 65 cm',0,'69f3289dd447c-38238156-sw1984sh1240.webp','palermo-ara-modul-al02kt10pal0000420','salon'],
+ ['Palermo Dinlenme Modülü','155 × 97 × 65 cm',0,'palermo-dinlenme-modul-151247234-sw1200sh747.webp','palermo-dinlenme-sag-kollu-modul-al02kt04pal0100420','salon'],
+ ['Palermo Puf','80 × 80 × 44 cm',0,'palermo-puf-112220145-sw1200sh747.webp','palermo-puf-al02kt06pal0000420','salon'],
+ ['Palma City Üçlü Koltuk','238 × 100 × 81 cm',{C:2},'69f2f3c60b1af-86873933-sw1984sh1114.webp','palma-city-uclu-koltuk-al02og04pct0000180','salon'],
  ['Palma Açılır Masa (kapalı)','164,6 × 89,5 × 76,6 cm',1,'palma-acilir-masa-89950210-sw1984sh1114.webp','palma-acilir-masa-al01ym05plm1000002','salon'],
  ['Palma Alternatif Sandalye (kumaş)','51 × 49 × 85 cm',6,'palma-sandalye-9231126-sw1984sh1114.webp','palma-alternatif-sandalye-al99sndlyplm001750','salon'],
  ['Palma Aydınlatmalı Başlıklı Karyola 160','164,8 × 219 × 143 cm',1,'palma-karyola-160-cm-81293656-sw1984sh1114.webp','palma-aydinlatmali-baslikli-karyola-160-cm-al03kr1py146160200','yatak'],
@@ -95,19 +105,24 @@ const PR=[
  ['Palma İkili Çizgili Kapak','42,3 × 2 × 213 cm (çift)',0,'palma-ikili-cizgili-kapak-92724580-sw1984sh1114.webp','palma-ikili-cizgili-kapak-al01yo03plm1100002','yatak'],
  ['Palma İkili Gümüş Reflekte Kapak','42,3 × 2 × 213 cm (çift)',0,'palma-ikili-gumus-reflekte-kapak-47369516-sw1984sh1114.webp','palma-ikili-gumus-reflekte-kapak-al01yo03plm1200002','yatak']];
 const pimg=p=>PB+p[3];
-const pcard=p=>`<div class="card"><a href="${pimg(p)}"><img class="ph" loading="lazy" referrerpolicy="no-referrer" src="${pimg(p)}" alt="${esc(p[0])}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'Görsel önizlenemedi · linke dokun',style:'display:grid;place-items:center;aspect-ratio:16/9;color:#6c675f;font-size:14px'}))"></a><div class="b"><b>${esc(p[0])}${p[2]?`<span class="tag">× ${p[2]}</span>`:''}</b><span class="mute">${esc(p[1])} · ${p[5]==='salon'?'Salon':'Yatak odası'}</span><code>${esc(pimg(p))}</code><div class="row" style="margin:0"><button class="btn" data-copy="${esc(pimg(p))}">Görsel linkini kopyala</button><a class="btn" href="${AL+p[4]}">Ürün sayfası</a></div></div></div>`;
+const qty=p=>typeof p[2]==='object'?(p[2][OPT]||0):p[2];
+const pcard=p=>{const q=qty(p);return `<div class="card"><a href="${pimg(p)}"><img class="ph" loading="lazy" referrerpolicy="no-referrer" src="${pimg(p)}" alt="${esc(p[0])}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'Görsel önizlenemedi · linke dokun',style:'display:grid;place-items:center;aspect-ratio:16/9;color:#6c675f;font-size:14px'}))"></a><div class="b"><b>${esc(p[0])}${q?`<span class="tag">× ${q}</span>`:''}</b><span class="mute">${esc(p[1])} · ${p[5]==='salon'?'Salon':'Yatak odası'}</span><code>${esc(pimg(p))}</code><div class="row" style="margin:0"><button class="btn" data-copy="${esc(pimg(p))}">Görsel linkini kopyala</button><a class="btn" href="${AL+p[4]}">Ürün sayfası</a></div></div></div>`};
 const REF0={
  sofa:['https://percdn.com/f/357957/cG96WmFtNG0vcUp3ZUdGdEZzZHZKYmtOSmNEeFJBPT0/p/palma-city-koltuk-takimi-90590577-sw1984sh1240.webp','https://percdn.com/f/357957/cG96WmFtNG0vcUp3ZUdGdEZzZHZKYmtOSmNEeFJBPT0/p/palma-city-koltuk-takimi-4606875-sw1984sh1240.webp'],
  dining:['https://percdn.com/f/357957/cG96WmFtNG0vcUp3ZUdGdEZzZHZKYmtOSmNEeFJBPT0/p/palma-yemek-odasi-94645923-sw1984sh1114.webp','https://percdn.com/f/357957/cG96WmFtNG0vcUp3ZUdGdEZzZHZKYmtOSmNEeFJBPT0/p/palma-yemek-odasi-51501475-sw1984sh1114.webp'],
  bed:['https://percdn.com/f/357957/cG96WmFtNG0vcUp3ZUdGdEZzZHZKYmtOSmNEeFJBPT0/p/palma-yatak-odasi-81023826-sw1984sh1114.webp','https://percdn.com/f/357957/cG96WmFtNG0vcUp3ZUdGdEZzZHZKYmtOSmNEeFJBPT0/p/palma-yatak-odasi-96581314-sw1984sh1114.webp']};
+const SOFA={
+ A:f=>`- One Alfemo Palermo modular L-shaped corner sofa, low and modern (seat height ~42 cm, total height 65 cm, depth 97 cm), ${f} chenille/linen fabric, slim black metal legs. Long side 250 cm (left-arm module 125 cm + corner module 125 cm) with its back to the long wall, facing the TV; short side 125 cm (right-arm module) turning towards the room, its back 70 cm in front of the window so the window bay and radiators stay free.`,
+ B:f=>`- Two Alfemo Palermo two-seater sofas, each 250 × 97 × 65 cm (left-arm module + right-arm module), low modern design, ${f} chenille/linen fabric, slim black metal legs. One with its back to the long wall facing the TV, the second with its back to the window bay; together they form an open L.`,
+ C:f=>`- Two Alfemo Palma City three-seater sofas, each 238 × 100 × 81 cm, ${f} chenille/nubuck fabric, soft rounded lines, brown legs. L-shaped: one sofa with its back to the long wall facing the TV, the second with its back to the window bay.`};
 const SALON=f=>`ROOM (keep exactly as in the layout image — do not move walls, window or door):
 Living room of a new apartment in Istanbul, about 550 × 370 cm, ceiling 265 cm with a lowered white plaster soffit band around the edges. Walls light warm grey, light oak laminate floor with oak skirting boards. One large white 3-panel PVC window (about 205 cm wide) inside a 285 cm wide, 70 cm deep bay, white panel radiators on both sides of the bay. Entrance door (100 cm recess, 57 cm deep) in the far corner opposite the window.
 
-FURNITURE (Alfemo Palma collection, modern urban style, cool coffee tones, walnut-textured wood with dark metal details):
-- Two Palma City three-seater sofas, each 238 × 100 × 81 cm, ${f} chenille/nubuck fabric, soft rounded lines, brown legs. L-shaped: one sofa with its back to the long wall facing the TV, the second with its back to the window bay.
+FURNITURE (Alfemo, modern urban style, cool coffee tones, walnut-textured wood with dark metal details):
+${SOFA[OPT](f)}
 - NO coffee table — keep the floor between the sofas and the TV open.
 - Low white TV unit, 380 × 27 × 45 cm, running the full length of the TV wall; 55-inch TV wall-mounted above it.
-- Palma extendable dining table (closed) 164.6 × 89.5 × 76.6 cm, its long side parallel to the window wall and its short end facing the entrance door; 6 Palma chairs 51 × 49 × 85 cm, three on each long side, pushed under the table, ${f} fabric seats.
+- Palma extendable dining table (closed) 164.6 × 89.5 × 76.6 cm, its long side parallel to the window wall and its short end facing the entrance door, the far short end only 5 cm from the wall opposite the entrance; 6 Palma chairs 51 × 49 × 85 cm, three on each long side, pushed deep under the table, ${f} fabric seats.
 
 PHOTO: photorealistic interior photograph, natural daylight from the window, soft realistic shadows, true-to-scale proportions, eye level 160 cm, 24 mm lens, no people, no text, no watermark.`;
 const YATAK=f=>`ROOM (keep exactly as in the layout image — do not move walls, window or doors):
@@ -129,28 +144,28 @@ const VIEWS=[
  ['yatak-icten-mid','Yatak odası · ortadan bakış','yatak',['yatak-plan'],'Ortadan pencereye bakış: solda aydınlatmalı başlık ve komodinler.'],
  ['yatak-3d','Yatak odası · yukarıdan 3D','yatak',['yatak-plan'],'Kuşbakışı maket görünümü.']];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-document.getElementById('used').innerHTML=PR.filter(p=>p[2]).map(pcard).join('');
-document.getElementById('other').innerHTML=PR.filter(p=>!p[2]).map(pcard).join('');
-const REF={salon:PR.filter(p=>p[2]&&p[5]==='salon').map(pimg),yatak:PR.filter(p=>p[2]&&p[5]==='yatak').map(pimg)};
-document.getElementById('imgs').innerHTML=IM.map(([k,t])=>`<div class="card"><a href="${U(k)}"><img loading="lazy" src="img/${k}.jpg" alt="${esc(t)}"></a><div class="b"><b>${esc(t)}</b><code>${esc(U(k))}</code><button class="btn" data-copy="${esc(U(k))}">Linki kopyala</button></div></div>`).join('');
-function render(){const f=document.getElementById('fab').value;
- document.getElementById('prs').innerHTML=[['salon','Salon · toplu prompt'],['yatak','Yatak odası · toplu prompt']].map(([r,t])=>{
-  const body=(r==='salon'?SALON:YATAK)(f),views=IM.filter(x=>x[0].startsWith(r+'-')&&!x[0].endsWith('-plan'));
-  const txt=`Create a photorealistic interior visualization of this exact room, furnished with the exact Alfemo Palma products listed below. The layout references fix the room geometry and every furniture position and size — do not move walls, window, doors or furniture, and keep real proportions.
+function grids(){const IM=[...salonIM(),...IMY];
+document.getElementById('used').innerHTML=PR.filter(p=>qty(p)).map(pcard).join('');
+document.getElementById('other').innerHTML=PR.filter(p=>!qty(p)).map(pcard).join('');
+document.getElementById('imgs').innerHTML=IM.map(([k,t])=>`<div class="card"><a href="${U(k)}"><img loading="lazy" src="img/${k}.jpg" alt="${esc(t)}"></a><div class="b"><b>${esc(t)}</b><code>${esc(U(k))}</code><button class="btn" data-copy="${esc(U(k))}">Linki kopyala</button></div></div>`).join('')}
+function render(){const f=document.getElementById('fab').value;OPT=document.getElementById('opt').value;grids();const IM=[...salonIM(),...IMY];
+ document.getElementById('prs').innerHTML=[['salon',`Salon ${OPT} · ${OPTN[OPT]} · toplu prompt`],['yatak','Yatak odası · toplu prompt']].map(([r,t])=>{
+  const body=(r==='salon'?SALON:YATAK)(f),views=IM.filter(x=>x[0].startsWith(r==='salon'?`salon${OPT}-`:'yatak-')&&!x[0].endsWith('-plan'));
+  const txt=`Create a photorealistic interior visualization of this exact room, furnished with the exact Alfemo products listed below. The layout references fix the room geometry and every furniture position and size — do not move walls, window, doors or furniture, and keep real proportions.
 
 LAYOUT REFERENCES
-- Floor plan with dimensions in cm: ${U(r+'-plan')}
+- Floor plan with dimensions in cm: ${U(r==='salon'?`salon${OPT}-plan`:'yatak-plan')}
 ${views.map(([k,n])=>`- ${n}: ${U(k)}`).join('\n')}
 
 ${body}
 
 EXACT PRODUCT PHOTOS — match each piece's design, color and material precisely:
-${PR.filter(p=>p[2]&&p[5]===r).map(p=>`- ${p[0]} (${p[1]}, ×${p[2]}): ${pimg(p)}`).join('\n')}
+${PR.filter(p=>qty(p)&&p[5]===r).map(p=>`- ${p[0]} (${p[1]}, ×${qty(p)}): ${pimg(p)}`).join('\n')}
 
-OUTPUT: ${views.length-1} consistent photorealistic images of the same furnished room, one for each eye-level viewpoint in the layout references (${views.filter(v=>!v[0].endsWith('-3d')).map(v=>v[1].split('· ')[1]).join(', ')}), plus one top-down 3D overview matching the 3D layout image. Same materials, lighting and furniture in every image.`;
+OUTPUT: ${views.filter(v=>!v[0].endsWith('-3d')).length} consistent photorealistic images of the same furnished room, one for each eye-level viewpoint in the layout references (${views.filter(v=>!v[0].endsWith('-3d')).map(v=>v[1].split('· ')[1]).join(', ')})${views.some(v=>v[0].endsWith('-3d'))?', plus one top-down 3D overview matching the 3D layout image':''}. Same materials, lighting and furniture in every image.`;
   return `<div class="pr"><h3>${esc(t)}</h3><p class="mute">${r==='salon'?'Salonun planı, tüm bakış açıları ve plandaki her Palma ürünü tek promptta.':'Yatak odasının planı, tüm bakış açıları ve plandaki her Palma ürünü tek promptta.'} Görselleri indirip birlikte yüklersen sonuç daha isabetli olur.</p>
   <pre>${esc(txt)}</pre><div class="row"><button class="btn pri" data-copy="${esc(txt)}">Promptu kopyala</button></div></div>`}).join('')}
-document.getElementById('fab').onchange=render;render();
+document.getElementById('fab').onchange=render;document.getElementById('opt').onchange=render;render();
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const t=b.dataset.copy,o=b.textContent;
  try{await navigator.clipboard.writeText(t);b.textContent='Kopyalandı'}catch(err){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');b.textContent='Kopyalandı'}catch(e2){b.textContent='Kopyalanamadı'}ta.remove()}
  setTimeout(()=>b.textContent=o,1600)});

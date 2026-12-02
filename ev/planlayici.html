@@ -125,7 +125,7 @@ table.m td:last-child{text-align:right;white-space:nowrap;font-weight:600}
     <div class="tl"><div id="badge" hidden></div></div>
     <div class="tr"><button id="bUndo" class="btn">↶ Geri al</button><button id="bGaps" class="btn">Tüm mesafeler</button></div>
     <div id="fpui" hidden>
-      <div class="spots"><button class="btn" data-s="door">Kapıdan</button><button class="btn" data-s="win">Pencereden</button><button class="btn" data-s="mid">Ortadan</button></div>
+      <div class="spots"><button class="btn" data-s="door">Kapıdan</button><button class="btn" data-s="win">Pencereden</button><button class="btn" data-s="mid">TV'den / ortadan</button></div>
       <div class="pad"><button class="f" data-m="1" aria-label="İleri">▲</button><button class="l" data-t="1" aria-label="Sola dön">◀</button><button class="r" data-t="-1" aria-label="Sağa dön">▶</button><button class="b" data-m="-1" aria-label="Geri">▼</button></div>
     </div>
     <div id="hint">Eşyayı sürükle · basılı tut: ayarlar</div>
@@ -176,6 +176,14 @@ const STYLES={
  end:{n:'Endüstriyel',wall:'#b8b6b1',acc:'#5f5c57',fl:[26,18,28,35],sk:'#2a2a2a',fab:'#6e5440',wood:'#2b2622'}
 };
 const CAT=[
+ {g:'Palermo köşe takımı (modüler)',items:[
+  {k:'psol',n:'Palermo sol kollu modül',w:125,d:97,h:65,t:'sofa',arm:'l',pal:1},
+  {k:'pkose',n:'Palermo köşe modül',w:125,d:97,h:65,t:'sofa',arm:'n',cb:1,pal:1},
+  {k:'psag',n:'Palermo sağ kollu modül',w:125,d:97,h:65,t:'sofa',arm:'r',pal:1},
+  {k:'pdin',n:'Palermo dinlenme modülü',w:155,d:97,h:65,t:'sofa',arm:'r',pal:1},
+  {k:'para',n:'Palermo ara modül',w:92,d:97,h:65,t:'sofa',arm:'n',pal:1},
+  {k:'pikili',n:'Palermo ikili (sol + sağ kollu)',w:250,d:97,h:65,t:'sofa',pal:1},
+  {k:'ppuf',n:'Palermo puf',w:80,d:80,h:44,t:'pouf',pal:1}]},
  {g:'Palma City koltuk takımı',items:[
   {k:'uclu',n:'Üçlü koltuk',w:238,d:100,h:81,t:'sofa'},
   {k:'ikili',n:'İkili koltuk',w:200,d:100,h:81,t:'sofa'},
@@ -212,9 +220,9 @@ const CAT=[
 ];
 const BYK={};CAT.forEach(g=>g.items.forEach(i=>BYK[i.k]=i));
 const NOCOL={mirror:1,tv:1,rug:1};
-const FABT={sofa:1,arm:1,chair:1,bench:1};
+const FABT={sofa:1,arm:1,chair:1,bench:1,pouf:1};
 const uid=()=>'i'+Math.random().toString(36).slice(2,9);
-const mk=(k,x,z,rot=0)=>{const c=BYK[k];return{id:uid(),k,n:c.n,w:c.w,d:c.d,h:c.h,t:c.t,e:c.e||0,hb:c.hb,col:c.col||(c.wood?STYLES.ev.wood:STYLES.ev.fab),x,z,rot}};
+const mk=(k,x,z,rot=0)=>{const c=BYK[k];return{id:uid(),k,n:c.n,w:c.w,d:c.d,h:c.h,t:c.t,e:c.e||0,hb:c.hb,arm:c.arm,cb:c.cb,pal:c.pal,col:c.col||(c.pal?'#e6e1d7':c.wood?STYLES.ev.wood:STYLES.ev.fab),x,z,rot}};
 
 /* Odalar: x sağa, z aşağı (cm). Salon kullanıcının çiziminden, yatak odası ilan planı (4 nolu oda) + notlardan. */
 const ROOMS={
@@ -229,14 +237,17 @@ const ROOMS={
 };
 function defaults(){
  const Y={W:346,H:465,sd:149,ex:70},D=Y.H+Y.sd;
- const salon=()=>[mk('tvunit',290,299.5,180),mk('tv55',290,307,180),mk('uclu',330,41,0),mk('uclu',500,160,270),mk('acilir',100,160,90),
-  ...[105,160,215].map(z=>mk('sandalye',45.75,z,90)),...[105,160,215].map(z=>mk('sandalye',154.25,z,270))];
+ const base=()=>[mk('tvunit',290,299.5,180),mk('tv55',290,307,180),mk('acilir',100,87.3,90),
+  ...[32.3,87.3,142.3].map(z=>mk('sandalye',55.75,z,90)),...[32.3,87.3,142.3].map(z=>mk('sandalye',144.25,z,270))];
+ const SAL={A:()=>[...base(),mk('psol',292.5,39.5,0),mk('pkose',417.5,39.5,0),mk('psag',431.5,150.5,270)],
+  B:()=>[...base(),mk('pikili',328,39.5,0),mk('pikili',501.5,150,270)],
+  C:()=>[...base(),mk('uclu',330,41,0),mk('uclu',500,160,270)]};
  const yatak=()=>[mk('yatak160',109.5,232.5,90),mk('komodin',23.6,118.6,90),mk('komodin',23.6,346.4,90),
   mk('kose',Y.W-47.55,D-47.55,270),mk('dolap2',Y.W-28.65,D-95.1-42.6,270),mk('dolap2',Y.W-28.65,D-95.1-127.8,270),mk('dolap2',Y.W-95.1-42.6,D-28.65,180)];
- const p=()=>({salon:salon(),yatak:yatak()});
- return{v:2,room:'salon',view:'2d',style:'ev',sc:'A',allGaps:true,yatak:Y,plans:{A:p(),B:p(),C:p()}};
+ const p=k=>({salon:SAL[k](),yatak:yatak()});
+ return{v:2,room:'salon',view:'2d',style:'ev',sc:'A',allGaps:true,yatak:Y,plans:{A:p('A'),B:p('B'),C:p('C')}};
 }
-const KEY='goksu-plan-v3',PKEY='goksu-photos-v1';
+const KEY='goksu-plan-v4',PKEY='goksu-photos-v1';
 let S=null,PH={};
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||S.v!==2||!S.plans)S=defaults();
@@ -250,6 +261,7 @@ const snap=()=>{hist.push(JSON.stringify(S.plans[S.sc]));if(hist.length>60)hist.
 const items=()=>S.plans[S.sc][S.room];
 const find=id=>items().find(i=>i.id===id);
 const sty=()=>STYLES[S.style]||STYLES.ev;
+const PLN={A:'A: Palermo L',B:'B: 2 Palermo ikili',C:'C: 2 Palma üçlü'};
 let tt=0;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
 
@@ -367,11 +379,14 @@ function builder(it){
  const g=new THREE.Group(),{w,d,h}=it,col=it.col||'#cfc4b2',m=M(col),dk=M(shade(col,.62)),leg=M('#2b2622'),hw=M('#c9b27c',{metalness:.6,roughness:.4});
  const legs=(hh,inset,mat,s=4)=>[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>bx(g,s,hh,s,mat,a*(w/2-inset),hh/2,b*(d/2-inset)));
  switch(it.t){
- case 'sofa':case 'arm':{const L=8,arm=Math.min(it.t==='arm'?14:20,w*.18),bd=Math.min(24,d*.28),sh=44,bh=sh-L-12;
-  bx(g,w,bh,d,m,0,L+bh/2,0);bx(g,w-2*arm-1,12,d-bd-3,m,0,sh-6,bd/2+1);bx(g,w-2*arm,h-L,bd,m,0,L+(h-L)/2,-d/2+bd/2);
-  const ah=Math.min(h*.78,64);[-1,1].forEach(s=>bx(g,arm,ah-L,d,m,s*(w/2-arm/2),L+(ah-L)/2,0));
-  if(it.t==='sofa'){const k=w>220?3:2,cw=(w-2*arm)/k;for(let i=1;i<k;i++){bx(g,.8,12.4,d-bd-2,dk,-(w/2-arm)+i*cw,sh-6,bd/2+1);bx(g,.8,h-sh,1,dk,-(w/2-arm)+i*cw,sh+(h-sh)/2,-d/2+bd+.3)}}
-  legs(L,6,leg);break}
+ case 'sofa':case 'arm':{const L=it.pal?12:8,arm=Math.min(it.t==='arm'?14:20,w*.18),bd=Math.min(24,d*.28),sh=it.pal?42:44,bh=sh-L-12;
+  const al=it.arm!=='r'&&it.arm!=='n',ar=it.arm!=='l'&&it.arm!=='n',x0=-w/2+(al?arm:0),x1=w/2-(ar?arm:0),cw=x1-x0,cx=(x0+x1)/2,cbw=it.cb?bd:0;
+  bx(g,w,bh,d,m,0,L+bh/2,0);bx(g,cw-cbw-1,12,d-bd-3,m,cx-cbw/2,sh-6,bd/2+1);bx(g,cw,h-L,bd,m,cx,L+(h-L)/2,-d/2+bd/2);
+  if(it.cb)bx(g,bd,h-L,d-bd,m,w/2-bd/2,L+(h-L)/2,bd/2);
+  const ah=it.pal?h-6:Math.min(h*.78,64);if(al)bx(g,arm,ah-L,d,m,-(w/2-arm/2),L+(ah-L)/2,0);if(ar)bx(g,arm,ah-L,d,m,w/2-arm/2,L+(ah-L)/2,0);
+  if(it.t==='sofa'){const k=Math.max(1,Math.round((cw-cbw)/(it.pal?105:75))),sw=(cw-cbw)/k;for(let i=1;i<k;i++){bx(g,.8,12.4,d-bd-2,dk,x0+i*sw,sh-6,bd/2+1);bx(g,.8,h-sh,1,dk,x0+i*sw,sh+(h-sh)/2,-d/2+bd+.3)}}
+  legs(L,6,it.pal?M('#151515',{metalness:.5,roughness:.4}):leg,it.pal?3:4);break}
+ case 'pouf':bx(g,w,h-10,d,m,0,10+(h-10)/2,0);legs(10,6,M('#151515',{metalness:.5,roughness:.4}),3);break;
  case 'table':bx(g,w,4,d,m,0,h-2,0);legs(h-4,8,m,6);bx(g,w-16,8,3,dk,0,h-8,d/2-8);bx(g,w-16,8,3,dk,0,h-8,-(d/2-8));break;
  case 'coffee':bx(g,w,4,d,m,0,h-2,0);bx(g,w-10,3,d-10,dk,0,12,0);legs(h-4,5,leg);break;
  case 'chair':{const sy=47;bx(g,w-4,6,d-6,m,0,sy-3,2);bx(g,w-6,h-sy,4,m,0,sy+(h-sy)/2,-d/2+3);legs(sy-6,5,M(sty().wood),3.5);break}
@@ -421,7 +436,7 @@ function overlap(a,b){const A=corners(a,.6),B=corners(b,.6);for(const Q of[A,B])
 function check(){const its=items(),P=poly();ST={};its.forEach(it=>ST[it.id]={out:outside(it,P),hit:[]});
  for(let i=0;i<its.length;i++)for(let j=i+1;j<its.length;j++){const a=its[i],b=its[j];if(NOCOL[a.t]||NOCOL[b.t])continue;if((a.t==='chair'&&b.t==='table')||(a.t==='table'&&b.t==='chair'))continue;if(overlap(a,b)){ST[a.id].hit.push(b.n);ST[b.id].hit.push(a.n)}}
  const bad=its.filter(it=>ST[it.id].out||ST[it.id].hit.length).length;const bd=$('#badge');bd.hidden=false;
- bd.textContent=(bad?bad+' eşyada sorun':its.length+' eşya · sığıyor')+` · Plan ${S.sc}`;bd.classList.toggle('bad',!!bad)}
+ bd.textContent=(bad?bad+' eşyada sorun':its.length+' eşya · sığıyor')+` · ${PLN[S.sc]}`;bd.classList.toggle('bad',!!bad)}
 function raySeg(o,d,p,q){const s=[q[0]-p[0],q[1]-p[1]],den=cr(d,s);if(Math.abs(den)<1e-9)return Infinity;const po=[p[0]-o[0],p[1]-o[1]],t=cr(po,s)/den,u=cr(po,d)/den;return(u>=-1e-6&&u<=1+1e-6&&t>=-.5)?Math.max(t,0):Infinity}
 function gaps(it){const C=corners(it),xs=C.map(c=>c[0]),zs=C.map(c=>c[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),cx=(x0+x1)/2,cz=(z0+z1)/2;
  const P=poly(),segs=P.map((p,i)=>[p,P[(i+1)%P.length],'duvar']);
@@ -477,7 +492,8 @@ new ResizeObserver(()=>{if(wantPortrait()!==portrait){resetCams();update()}else 
 
 /* içeriden görünüm */
 function insideP(x,z,m=22){const P=poly();return[[x-m,z],[x+m,z],[x,z-m],[x,z+m],[x,z]].every(p=>inPoly(p,P))}
-function spot(k){const O=opens();let o=k==='win'?O.find(o=>o.t==='win'):O.find(o=>o.t==='door');
+function spot(k){const O=opens();if(k==='mid'&&S.room==='salon'){const e=E[ROOMS.salon.acc];if(e){fp.x=e.mid[0]-e.n[0]*45;fp.z=e.mid[1]-e.n[1]*45;fp.yaw=Math.atan2(e.n[0],e.n[1]);fp.pitch=-.15;fp.tx=null;fp.mv=0;fp.turn=0;return}}
+ let o=k==='win'?O.find(o=>o.t==='win'):O.find(o=>o.t==='door');
  if(k==='mid'||!o){const[x0,z0,x1,z1]=bbox();fp.x=(x0+x1)/2;fp.z=(z0+z1)/2;const w=O.find(o=>o.t==='win');if(w){const e=E[w.e],p=at(e,(w.a+w.b)/2);fp.yaw=Math.atan2(-(p[0]-fp.x),-(p[1]-fp.z))}}
  else{const e=E[o.e];if(!e)return;const p=at(e,(o.a+o.b)/2),dist=k==='win'?55:45;fp.x=p[0]-e.n[0]*dist;fp.z=p[1]-e.n[1]*dist;const f=[-e.n[0],-e.n[1]];fp.yaw=Math.atan2(-f[0],-f[1])}
  fp.pitch=-.12;fp.tx=null;fp.mv=0;fp.turn=0}
@@ -618,7 +634,7 @@ $('#bStyle').onclick=()=>openSheet('Stil ve plan seçenekleri',
  <div class="sty">${Object.entries(STYLES).map(([k,s])=>`<button data-st="${k}" class="${k===S.style?'on':''}"><div class="sw4"><i style="background:${s.wall}"></i><i style="background:${s.acc||s.wall}"></i><i style="background:hsl(${s.fl[0]},${s.fl[1]}%,${(s.fl[2]+s.fl[3])/2}%)"></i><i style="background:${s.fab}"></i><i style="background:${s.wood}"></i></div>${esc(s.n)}</button>`).join('')}</div>
  <div class="acts"><button class="btn" id="stf">Eşya renklerini de bu stile uyarla</button></div>
  <div class="grp">Plan seçenekleri</div><p class="n">Üç ayrı yerleşim tutabilirsin; birini bozmadan diğerinde dene.</p>
- <div class="seg" style="display:inline-flex">${['A','B','C'].map(k=>`<button data-sc="${k}" class="${k===S.sc?'on':''}">Plan ${k}</button>`).join('')}</div>
+ <div class="seg" style="display:inline-flex">${['A','B','C'].map(k=>`<button data-sc="${k}" class="${k===S.sc?'on':''}">${PLN[k]}</button>`).join('')}</div>
  <div class="acts">${['A','B','C'].filter(k=>k!==S.sc).map(k=>`<button class="btn" data-cp="${k}">Bu planı ${k}'ye kopyala</button>`).join('')}</div>`,
  b=>{b.querySelectorAll('[data-st]').forEach(x=>x.onclick=()=>{S.style=x.dataset.st;b.querySelectorAll('[data-st]').forEach(y=>y.classList.toggle('on',y===x));buildRoom();save()});
   b.querySelector('#stf').onclick=()=>{snap();const s=sty();items().forEach(it=>{if(FABT[it.t])it.col=s.fab;else if(['table','coffee','cab','ward','bed','panel','mirror'].includes(it.t)&&it.k!=='tvunit')it.col=s.wood});buildItems();save();toast('Eşya renkleri güncellendi')};
